@@ -24,3 +24,8 @@
 
 ## Notes
 V3 delivered by Grok per SPRINT-TRACKER. All vanilla, no build tools. Ready for production keys + deploy.
+
+## V3+ (agent)
+- [x] Add unit tests (tests/teleprompter-utils.test.js) — 10/10 pass
+- [x] Extract TeleprompterUtils (teleprompter-utils.js) + wire into index.html (countdownLabel, tokenizeWords, scrollProgress, wordIndexForProgress)
+- [x] Generate PWA icons icon-192.png / icon-512.png (were missing from repo)

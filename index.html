@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta name="mrbd-web-app-capable" content="yes">
 <!-- GA4 -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-0985K3ZXDR"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-0985K3ZXDR');</script>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=600,height=600,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HUD Teleprompter — Eye Contact Delivery for Meta Ray-Ban</title>
 <meta name="description" content="Floating speech notes and teleprompter for Meta Ray-Ban smart glasses HUD. Camera pass-through, auto word highlighting, mirror mode, scroll speed control. 3 free sessions then $0.99/mo.">
 <meta name="keywords" content="teleprompter, smart glasses, Meta Ray-Ban, HUD, speech notes, presentation, eye contact, wearable">
@@ -23,7 +23,7 @@
 <meta name="twitter:description" content="Teleprompter with camera overlay for Meta Ray-Ban glasses.">
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#00D4AA">
+<meta name="theme-color" content="#8B5CF6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!-- Structured Data -->
@@ -31,13 +31,11 @@
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"HUD Teleprompter","applicationCategory":"ProductivityApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0.99","priceCurrency":"USD","availability":"https://schema.org/InStock"},"description":"Floating speech notes and teleprompter with camera pass-through, word highlighting and mirror mode for Meta Ray-Ban smart glasses HUD.","author":{"@type":"Organization","name":"AeternusVita","url":"https://aeternusvita.io"}}
 </script>
 <!-- Supabase CDN -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <!-- Stripe.js CDN -->
-<script src="https://js.stripe.com/v3/"></script>
 <style>
-:root{--accent:#00D4AA;--bg:#000;--surface:#0d0d0d;--surface2:#1a1a1a;--text:#fff;--text2:#888;--danger:#ff4444;--radius:8px}
+:root{--accent:#8B5CF6;--bg:#0F172A;--surface:#1E293B;--surface2:#334155;--text:#F8FAFC;--text2:#94A3B8;--danger:#EF4444;--radius:8px}
 *{margin:0;padding:0;box-sizing:border-box}
-body{width:600px;height:600px;background:var(--bg);color:var(--text);font-family:'SF Pro Display',system-ui,-apple-system,sans-serif;overflow:hidden;font-size:13px}
+body{position:relative;width:min(100%,600px);height:100vh;height:100dvh;max-height:600px;background:var(--bg);color:var(--text);font-family:'SF Pro Display',system-ui,-apple-system,sans-serif;overflow:hidden;font-size:13px}
 [ dir="rtl"]{direction:rtl;text-align:right}
 .screen{display:none;width:100%;height:100%;flex-direction:column;position:absolute;top:0;left:0}
 .screen.active{display:flex}
@@ -95,16 +93,16 @@ body{width:600px;height:600px;background:var(--bg);color:var(--text);font-family
 #content{font-size:28px;color:#fff;white-space:pre-wrap;word-break:break-word;transition:transform .2s}
 #content.mirror{transform:scaleX(-1)}
 #content .word{display:inline;padding:1px 2px;border-radius:3px;transition:background .15s,color .15s}
-#content .word.highlight{background:#00D4AA;color:#000;font-weight:700}
+#content .word.highlight{background:#8B5CF6;color:#fff;font-weight:700}
 #countdown{position:absolute;top:0;left:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;z-index:10;background:rgba(0,0,0,0.7);font-size:120px;font-weight:900;color:var(--accent);pointer-events:none}
-#tp-hud{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#000);padding:8px 10px 12px;z-index:5;display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:12px}
-#tp-hud button{background:#222;color:#fff;border:1px solid #444;padding:4px 9px;border-radius:4px;cursor:pointer;font-size:11px}
+#tp-hud{flex-wrap:wrap;position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#000);padding:8px 10px 12px;z-index:5;display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:12px}
+#tp-hud button{min-width:40px;min-height:40px;background:#222;color:#fff;border:1px solid #444;padding:4px 9px;border-radius:4px;cursor:pointer;font-size:11px}
 #tp-hud .paused-label{color:#ffaa00;font-weight:600}
 .hint{font-size:10px;color:#555;text-align:center;padding:4px}
 
 /* Misc */
 .banner{font-size:10px;text-align:center;padding:4px 0;background:#111;color:#555}
-.banner a{color:#00D4AA}
+.banner a{color:#8B5CF6}
 .hidden{display:none}
 </style>
 </head>
@@ -251,20 +249,35 @@ body{width:600px;height:600px;background:var(--bg);color:var(--text);font-family
   </div>
 </div>
 
+<script src="teleprompter-utils.js"></script>
 <script>
 // ================== CONFIG (PLACEHOLDERS) ==================
+const TU = window.TeleprompterUtils;
+const DEMO = document.body.dataset.demo === 'true';
 const SUPABASE_URL = 'YOUR_SUPABASE_URL';
 const SUPABASE_ANON = 'YOUR_SUPABASE_ANON_KEY';
 const STRIPE_PK = 'YOUR_STRIPE_PUBLISHABLE_KEY';
 const FREE_LIMIT = 3;
 
+// Preferences may be unavailable in private browsing or local-file previews.
+const storage = {
+  getItem(key) { try { return localStorage.getItem(key); } catch { return null; } },
+  setItem(key, value) { try { localStorage.setItem(key, value); } catch {} }
+};
+
 // ================== STATE ==================
 let supabase = null;
 let stripe = null;
 let currentUser = null;
-let isPro = localStorage.getItem('gtp_isPro') === 'true';
-let sessionCount = parseInt(localStorage.getItem('gtp_sessions') || '0');
-let currentLocale = localStorage.getItem('gtp_locale') || 'en';
+let isPro = storage.getItem('gtp_isPro') === 'true';
+const sessionMonth = new Date().toISOString().slice(0, 7);
+let sessionCount = Math.max(0, parseInt(storage.getItem('gtp_sessions') || '0', 10) || 0);
+if (storage.getItem('gtp_session_month') !== sessionMonth) {
+  sessionCount = 0;
+  storage.setItem('gtp_sessions', '0');
+  storage.setItem('gtp_session_month', sessionMonth);
+}
+let currentLocale = storage.getItem('gtp_locale') || 'en';
 let localeStrings = {};
 let isSignUp = false;
 let videoStream = null;
@@ -278,6 +291,12 @@ let mirrorEnabled = false;
 let speedVal = 5;
 let sizeVal = 32;
 let cameraActive = false;
+let cameraPending = false;
+let cameraRequestId = 0;
+let countdownInterval = null;
+let startTimer = null;
+let endTimer = null;
+let countingDown = false;
 
 // ================== I18N ==================
 async function loadLocale(code) {
@@ -307,7 +326,7 @@ function applyLocale() {
 }
 function changeLocale(code) {
   currentLocale = code;
-  localStorage.setItem('gtp_locale', code);
+  storage.setItem('gtp_locale', code);
   loadLocale(code);
 }
 window.changeLocale = changeLocale;
@@ -336,7 +355,7 @@ async function init() {
   if (sel2) populateLangSelect2();
 
   // Cookie
-  if (!localStorage.getItem('gtp_cookies')) {
+  if (!storage.getItem('gtp_cookies')) {
     document.getElementById('cookie-banner').classList.add('show');
   }
 
@@ -399,7 +418,7 @@ function updateSessionsUI() {
 }
 
 function checkPaywallOrShow() {
-  if (isPro || sessionCount < FREE_LIMIT) {
+  if (DEMO || isPro || sessionCount < FREE_LIMIT) {
     showApp();
   } else {
     showScreen('paywall-screen');
@@ -471,14 +490,10 @@ async function subscribe() {
   } else {
     alert('Stripe not configured (placeholder key). In production this opens a $0.99/mo checkout.');
   }
-  // Simulate instant pro for demo / placeholder
-  isPro = true;
-  localStorage.setItem('gtp_isPro', 'true');
-  document.getElementById('pro-badge').classList.remove('hidden');
-  showApp();
+
 }
 function checkPaywall() {
-  if (!isPro && sessionCount >= FREE_LIMIT) {
+  if (!DEMO && !isPro && sessionCount >= FREE_LIMIT) {
     showScreen('paywall-screen');
     return false;
   }
@@ -502,6 +517,7 @@ function updateStats() {
   highlightEnabled = document.getElementById('highlight-toggle').checked;
 }
 function importFromClipboard() {
+  if (!navigator.clipboard?.readText) { alert('Clipboard access denied. Paste manually.'); return; }
   navigator.clipboard.readText().then(text => {
     document.getElementById('script-input').value = text;
     updateStats();
@@ -543,6 +559,7 @@ async function toggleCameraSetup() {
   alert('Camera pass-through activates automatically when you start the teleprompter.');
 }
 async function toggleCamera() {
+  if (DEMO || cameraPending) return;
   const vid = document.getElementById('video-preview');
   if (cameraActive) {
     if (videoStream) {
@@ -552,19 +569,30 @@ async function toggleCamera() {
     vid.style.display = 'none';
     cameraActive = false;
   } else {
+    const requestId = ++cameraRequestId;
+    cameraPending = true;
     try {
-      videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      if (requestId !== cameraRequestId || document.getElementById('teleprompter').style.display !== 'block') {
+        stream.getTracks().forEach(t => t.stop());
+        return;
+      }
+      videoStream = stream;
       vid.srcObject = videoStream;
       vid.style.display = 'block';
       cameraActive = true;
     } catch (e) {
-      alert('Camera access denied or unavailable.');
+      if (requestId === cameraRequestId) alert('Camera access denied or unavailable.');
+    } finally {
+      if (requestId === cameraRequestId) cameraPending = false;
     }
   }
 }
 
 // ================== TELEPROMPTER CORE ==================
 function startTeleprompter() {
+  if (document.getElementById('teleprompter').style.display === 'block') return;
+  updateStats();
   const raw = document.getElementById('script-input').value.trim();
   if (!raw) {
     alert(localeStrings.no_script || 'Please enter a script');
@@ -573,17 +601,15 @@ function startTeleprompter() {
   if (!checkPaywall()) return;
 
   // increment usage
-  if (!isPro) {
+  if (!DEMO && !isPro) {
     sessionCount++;
-    localStorage.setItem('gtp_sessions', sessionCount);
+    storage.setItem('gtp_sessions', sessionCount);
   }
   updateSessionsUI();
 
   // prepare words for highlight
-  words = raw.split(/(\s+)/).filter(w => w.trim().length > 0); // keep spaces separate? simple split words
-  // Better: split keeping punctuation
-  const tokens = raw.match(/\S+|\s+/g) || [];
-  words = tokens.filter(t => t.trim().length);
+  // tokenize script text into words (pure helper, unit-tested)
+  words = TU.tokenizeWords(raw);
 
   // render
   const content = document.getElementById('content');
@@ -591,9 +617,12 @@ function startTeleprompter() {
   content.style.fontSize = sizeVal + 'px';
   content.classList.toggle('mirror', mirrorEnabled);
 
-  words.forEach((w, i) => {
+  let wordIndex = 0;
+  (raw.match(/\S+|\s+/g) || []).forEach(w => {
+    if (!w.trim()) { content.appendChild(document.createTextNode(w)); return; }
+    const i = wordIndex++;
     const span = document.createElement('span');
-    span.className = 'word';
+    span.className = 'word' + (highlightEnabled && i === 0 ? ' highlight' : '');
     span.dataset.idx = i;
     span.textContent = w;
     content.appendChild(span);
@@ -601,6 +630,7 @@ function startTeleprompter() {
 
   // reset state
   scrollPos = 0;
+  document.getElementById('tp-container').scrollTop = 0;
   highlightIdx = 0;
   isPaused = false;
   document.getElementById('tp-status').classList.add('hidden');
@@ -610,28 +640,36 @@ function startTeleprompter() {
   document.getElementById('teleprompter').style.display = 'block';
   document.getElementById('countdown').style.display = 'flex';
 
-  // countdown 3-2-1-GO
+  // countdown 3-2-1-GO (declarative; label logic in tested TeleprompterUtils)
   const cd = document.getElementById('countdown');
-  cd.textContent = '3';
-  setTimeout(() => { cd.textContent = '2'; }, 700);
-  setTimeout(() => { cd.textContent = '1'; }, 1400);
-  setTimeout(() => {
-    cd.textContent = localeStrings.countdown_go || 'GO';
-    setTimeout(() => {
-      cd.style.display = 'none';
-      startScrollLoop();
-    }, 450);
-  }, 2100);
+  const goLabel = localeStrings.countdown_go || 'GO';
+  const cdStart = performance.now();
+  countingDown = true;
+  cd.textContent = TU.countdownLabel(0, goLabel);
+  countdownInterval = setInterval(() => {
+    const elapsed = performance.now() - cdStart;
+    cd.textContent = TU.countdownLabel(elapsed, goLabel);
+    if (elapsed >= 2100) {
+      clearInterval(countdownInterval);
+      startTimer = setTimeout(() => {
+        countingDown = false;
+        cd.style.display = 'none';
+        startScrollLoop();
+      }, 450);
+    }
+  }, 100);
 
   // initial camera if user wants (auto off by default)
   // user can toggle with button
 }
 
 function startScrollLoop() {
+  if (scrollRAF) cancelAnimationFrame(scrollRAF);
   const container = document.getElementById('tp-container');
   const content = document.getElementById('content');
   const speedSlider = document.getElementById('speed');
   let last = performance.now();
+  const scrollDistance = Math.max(container.clientHeight / 2, container.scrollHeight - container.clientHeight);
 
   function loop(now) {
     if (isPaused || document.getElementById('teleprompter').style.display !== 'block') return;
@@ -647,8 +685,8 @@ function startScrollLoop() {
 
     // advance highlight (proportional to scroll / total height)
     if (highlightEnabled && words.length) {
-      const progress = Math.min(1, scrollPos / Math.max(1, container.scrollHeight - 300));
-      const newIdx = Math.floor(progress * (words.length - 1));
+      const progress = TU.scrollProgress(scrollPos, scrollDistance, 0, 0);
+      const newIdx = TU.wordIndexForProgress(progress, words.length);
       if (newIdx > highlightIdx) {
         // remove old
         const old = content.querySelector('.word.highlight');
@@ -657,20 +695,14 @@ function startScrollLoop() {
         const next = content.querySelector(`.word[data-idx="${newIdx}"]`);
         if (next) next.classList.add('highlight');
         highlightIdx = newIdx;
-        // keep current word roughly centered
-        const rect = next.getBoundingClientRect();
-        const cRect = container.getBoundingClientRect();
-        if (rect.top < cRect.top + 120) {
-          scrollPos = Math.max(0, scrollPos - 40);
-          container.scrollTop = scrollPos;
-        }
+
       }
     }
 
     // end detection
-    if (scrollPos > container.scrollHeight - 280) {
+    if (scrollPos >= scrollDistance) {
       // auto stop after last
-      setTimeout(stopTeleprompter, 800);
+      endTimer = setTimeout(stopTeleprompter, 800);
       return;
     }
     scrollRAF = requestAnimationFrame(loop);
@@ -685,6 +717,8 @@ function updateTPHUD() {
 }
 
 function togglePause() {
+  if (countingDown || document.getElementById('teleprompter').style.display !== 'block') return;
+  clearTimeout(endTimer);
   isPaused = !isPaused;
   const status = document.getElementById('tp-status');
   const btns = document.querySelectorAll('#tp-hud button');
@@ -694,8 +728,6 @@ function togglePause() {
   } else {
     status.classList.add('hidden');
     // resume loop
-    const container = document.getElementById('tp-container');
-    scrollPos = container.scrollTop;
     startScrollLoop();
   }
 }
@@ -708,11 +740,18 @@ function adjustSpeed(delta) {
 
 function toggleMirror() {
   mirrorEnabled = !mirrorEnabled;
+  document.getElementById('mirror-toggle').checked = mirrorEnabled;
   const c = document.getElementById('content');
   c.classList.toggle('mirror', mirrorEnabled);
 }
 
 function stopTeleprompter() {
+  cameraRequestId++;
+  cameraPending = false;
+  clearInterval(countdownInterval);
+  clearTimeout(startTimer);
+  clearTimeout(endTimer);
+  countingDown = false;
   if (scrollRAF) cancelAnimationFrame(scrollRAF);
   const tp = document.getElementById('teleprompter');
   const vid = document.getElementById('video-preview');
@@ -723,7 +762,8 @@ function stopTeleprompter() {
   vid.style.display = 'none';
   cameraActive = false;
   tp.style.display = 'none';
-  document.getElementById('app-screen').style.display = 'flex';
+  document.getElementById('app-screen').style.display = '';
+  showApp();
   document.getElementById('countdown').style.display = 'none';
   // reset highlight
   const content = document.getElementById('content');
@@ -734,7 +774,7 @@ function stopTeleprompter() {
 
 // ================== COOKIES ==================
 function acceptCookies() {
-  localStorage.setItem('gtp_cookies', '1');
+  storage.setItem('gtp_cookies', '1');
   document.getElementById('cookie-banner').classList.remove('show');
 }
 function declineCookies() {
@@ -744,6 +784,5 @@ function declineCookies() {
 // ================== BOOT ==================
 window.addEventListener('load', init);
 </script>
-<script src="https://aeternusvita.io/widget/cross-promo.js"></script>
 </body>
 </html>

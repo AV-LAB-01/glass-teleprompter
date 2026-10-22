@@ -49,3 +49,4 @@ V3 COMPLETE — Ready for Meta developer preview testing + deploy to aeternusvit
 - Camera and scripts are 100% on-device (no uploads)
 - Test viewport at exactly 600×600px
 - Hermes promo video queued after V3
+- Agent pass: added teleprompter-utils.js (countdown/scroll/highlight/word helpers, 10/10 tests), wired into index.html, generated missing PWA icons.
