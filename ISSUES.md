@@ -17,7 +17,10 @@
 ## MEDIUM
 - [x] Service Worker offline (v3)
 - [x] Test on Chrome 600px fallback + mobile
+- [x] Git remote `AV-LAB-01/glass-teleprompter` (public) + GitHub Pages
+- [x] Live listing packet: https://av-lab-01.github.io/glass-teleprompter/listing.html
 - [ ] Create demo video (queue Hermes)
+- [ ] Human: GlassApps submit with the Pages listing URL
 - [ ] Apply for Meta Ray-Ban open store when available
 - [ ] Real backend checkout session for Stripe (post-V3)
 - [ ] Replace placeholder keys + Supabase project before launch
