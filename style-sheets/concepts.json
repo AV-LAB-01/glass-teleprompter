@@ -1,0 +1,47 @@
+{
+ "HERO": "a scrolling text block glyph with one highlighted line",
+ "items": [
+  {
+   "id": "ui-text-block",
+   "group": "ui",
+   "w": 1024,
+   "h": 1024,
+   "prompt": "The scrolling text block, highlighted line. Glanceable violet-accent HUD over real life, calm and sparse, one idea per card; minimal monochrome HUD: white text and luminous violet line glyphs on a dark translucent panel, 2 px strokes and large shapes that read at arm's length on a 600×600 additive glasses display, floating over the wearer's real first-person view. Single subject centred on a plain black background, palette panel #0F172A, text #FFFFFF, violet #8B5CF6, dim #64748B. Lighting: natural light of the real scene, HUD self-lit with a faint glow. 1024×1024. For the HUD Teleprompter P0 build, ui set."
+  },
+  {
+   "id": "ui-countdown",
+   "group": "ui",
+   "w": 1024,
+   "h": 1024,
+   "prompt": "3-2-1 countdown glyphs. Glanceable violet-accent HUD over real life, calm and sparse, one idea per card; minimal monochrome HUD: white text and luminous violet line glyphs on a dark translucent panel, 2 px strokes and large shapes that read at arm's length on a 600×600 additive glasses display, floating over the wearer's real first-person view. Single subject centred on a plain black background, palette panel #0F172A, text #FFFFFF, violet #8B5CF6, dim #64748B. Lighting: natural light of the real scene, HUD self-lit with a faint glow. 1024×1024. For the HUD Teleprompter P0 build, ui set."
+  },
+  {
+   "id": "ui-speed",
+   "group": "ui",
+   "w": 1024,
+   "h": 1024,
+   "prompt": "Scroll speed control. Glanceable violet-accent HUD over real life, calm and sparse, one idea per card; minimal monochrome HUD: white text and luminous violet line glyphs on a dark translucent panel, 2 px strokes and large shapes that read at arm's length on a 600×600 additive glasses display, floating over the wearer's real first-person view. Single subject centred on a plain black background, palette panel #0F172A, text #FFFFFF, violet #8B5CF6, dim #64748B. Lighting: natural light of the real scene, HUD self-lit with a faint glow. 1024×1024. For the HUD Teleprompter P0 build, ui set."
+  },
+  {
+   "id": "ui-mirror",
+   "group": "ui",
+   "w": 1024,
+   "h": 1024,
+   "prompt": "Mirror mode glyph. Glanceable violet-accent HUD over real life, calm and sparse, one idea per card; minimal monochrome HUD: white text and luminous violet line glyphs on a dark translucent panel, 2 px strokes and large shapes that read at arm's length on a 600×600 additive glasses display, floating over the wearer's real first-person view. Single subject centred on a plain black background, palette panel #0F172A, text #FFFFFF, violet #8B5CF6, dim #64748B. Lighting: natural light of the real scene, HUD self-lit with a faint glow. 1024×1024. For the HUD Teleprompter P0 build, ui set."
+  },
+  {
+   "id": "store-lifestyle",
+   "group": "store",
+   "w": 768,
+   "h": 1344,
+   "prompt": "Presenter in front of a camera rig wearing glasses. Glanceable violet-accent HUD over real life, calm and sparse, one idea per card; minimal monochrome HUD: white text and luminous violet line glyphs on a dark translucent panel, 2 px strokes and large shapes that read at arm's length on a 600×600 additive glasses display, floating over the wearer's real first-person view. Full-bleed composition, palette panel #0F172A, text #FFFFFF, violet #8B5CF6, dim #64748B. Lighting: natural light of the real scene, HUD self-lit with a faint glow. 768×1344. For the HUD Teleprompter P0 build, store set."
+  },
+  {
+   "id": "environment-shoot",
+   "group": "environment",
+   "w": 1344,
+   "h": 768,
+   "prompt": "View from behind a camera rig to the presenter's eyes. Glanceable violet-accent HUD over real life, calm and sparse, one idea per card; minimal monochrome HUD: white text and luminous violet line glyphs on a dark translucent panel, 2 px strokes and large shapes that read at arm's length on a 600×600 additive glasses display, floating over the wearer's real first-person view. Full-bleed composition, palette panel #0F172A, text #FFFFFF, violet #8B5CF6, dim #64748B. Lighting: natural light of the real scene, HUD self-lit with a faint glow. 1344×768. For the HUD Teleprompter P0 build, environment set."
+  }
+ ]
+}
