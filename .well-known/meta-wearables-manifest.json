@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "HUD Teleprompter",
+  "description": "Floating speech notes and teleprompter for Meta Ray-Ban smart glasses HUD. Camera pass-through, auto word highlighting, mirror mode, scroll speed control. 3 free sessions then $0.99/mo.",
+  "appearance": {
+    "theme_color": "#8B5CF6",
+    "icon": {
+      "src": "icon-192.png",
+      "type": "monochrome"
+    }
+  }
+}
